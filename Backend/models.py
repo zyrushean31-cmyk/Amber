@@ -1,7 +1,26 @@
 #Im themamba
-from sqlalchemy import Column, Integer, String, DateTime, Numeric
+from sqlalchemy import Column, Integer, String, DateTime, Numeric, TypeDecorator
 from Backend.database import Base
 from datetime import datetime, timezone
+
+class UTCDateTime(TypeDecorator):
+    impl = DateTime
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        if value is None:
+            return None
+
+        if value.tzinfo is None:
+            raise ValueError("Datetime must be timezone-aware")
+
+        return value.astimezone(timezone.utc).replace(tzinfo=None)
+
+    def process_result_value(self, value, dialect):
+        if value is None:
+            return None
+
+        return value.replace(tzinfo=timezone.utc)
 
 class Transaction(Base):
     __tablename__ = "transactions"
@@ -16,7 +35,7 @@ class Transaction(Base):
     description = Column(String,nullable=True)
     #Date
     date = Column(
-        DateTime(timezone=True),
+        UTCDateTime,
         nullable=False,
         default=lambda: datetime.now(timezone.utc)
     )

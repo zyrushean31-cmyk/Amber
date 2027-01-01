@@ -50,7 +50,7 @@ def get_transactions(
     start_date: datetime | None = None,
     end_date: datetime | None = None,
     skip: int = Query(default=0,ge=0),
-    limit: int = Query(default=0,gt=0,le=0)
+    limit: int = Query(default=20,gt=1,le=100)
 ):
     query = db.query(models.Transaction)
 
@@ -65,6 +65,8 @@ def get_transactions(
 
     if end_date:
         query = query.filter(models.Transaction.date <= end_date)
+
+    query = query.order_by(models.Transaction.id)
 
     query = query.offset(skip).limit(limit)
 
